@@ -3103,3 +3103,140 @@ body.scroll-locked {
         animation: none !important;
     }
 }
+
+
+/* =====================================================
+   AJUSTEMENTS RESPONSIVE — DÉBORDEMENT ET EN-TÊTE MOBILE
+===================================================== */
+
+/* Empêche les éléments décoratifs ou animés de créer un
+   défilement horizontal sur l'ensemble de la page. */
+html {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+body {
+    width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+}
+
+img,
+svg,
+video,
+iframe {
+    max-width: 100%;
+}
+
+main,
+.header,
+.footer,
+.section,
+.hero,
+.about-grid,
+.contact-grid,
+.product-grid,
+.benefit-grid,
+.review-grid {
+    min-width: 0;
+}
+
+@media (max-width: 480px) {
+    .header {
+        height: 68px;
+        padding-inline: 12px;
+        gap: 8px;
+    }
+
+    .logo {
+        min-width: 0;
+        flex: 1 1 auto;
+        gap: 7px;
+    }
+
+    .logo-mark {
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+        font-size: 1.05rem;
+    }
+
+    .logo strong {
+        font-size: 0.92rem;
+        white-space: nowrap;
+    }
+
+    .logo small {
+        font-size: 0.54rem;
+    }
+
+    .header-actions {
+        flex: 0 0 auto;
+        gap: 5px;
+    }
+
+    .icon-btn,
+    .menu-btn {
+        width: 35px;
+        height: 35px;
+        flex: 0 0 35px;
+        font-size: 0.95rem;
+    }
+
+    .cart-btn {
+        width: 38px;
+        min-width: 38px;
+        height: 35px;
+        min-height: 35px;
+        padding: 0 6px;
+        justify-content: center;
+        gap: 3px;
+        font-size: 0.88rem;
+    }
+
+    .cart-btn b {
+        min-width: 17px;
+        width: 17px;
+        height: 17px;
+        font-size: 0.62rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .header {
+        padding-inline: 9px;
+        gap: 5px;
+    }
+
+    .logo {
+        gap: 5px;
+    }
+
+    .logo strong {
+        font-size: 0.86rem;
+    }
+
+    .logo small {
+        font-size: 0.5rem;
+    }
+
+    .header-actions {
+        gap: 4px;
+    }
+
+    .icon-btn,
+    .menu-btn {
+        width: 33px;
+        height: 33px;
+        flex-basis: 33px;
+    }
+
+    .cart-btn {
+        width: 35px;
+        min-width: 35px;
+        height: 33px;
+        min-height: 33px;
+        padding-inline: 4px;
+    }
+}
