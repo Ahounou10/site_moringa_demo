@@ -112,6 +112,10 @@
                 Produits
             </a>
 
+            <a href="suivi.html">
+                Suivre ma commande
+            </a>
+
             <a href="#faq">
                 FAQ
             </a>
@@ -1102,9 +1106,6 @@
 
         </p>
 
-        <a href="admin/connexion.html" class="admin-demo-link">
-            Accès administrateur
-        </a>
 
     </footer>
 
@@ -1215,10 +1216,7 @@
 
 
             <p>
-
-                Ces informations seront ajoutées
-                au message WhatsApp.
-
+                Renseignez vos coordonnées et choisissez votre moyen de paiement à la livraison.
             </p>
 
 
@@ -1317,6 +1315,31 @@
 
 
 
+                <!-- Moyen de paiement -->
+                <fieldset class="payment-choice">
+                    <legend>Mode de paiement à la livraison</legend>
+                    <label class="payment-option">
+                        <input type="radio" name="paymentMethod" value="Espèces à la livraison" checked>
+                        <span><strong>Espèces</strong><small>Vous réglez le livreur à la réception.</small></span>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="paymentMethod" value="Orange Money">
+                        <span><strong>Orange Money</strong><small>Paiement mobile au moment de la réception.</small></span>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="paymentMethod" value="MTN MoMo">
+                        <span><strong>MTN MoMo</strong><small>Paiement mobile au moment de la réception.</small></span>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="paymentMethod" value="Moov Money">
+                        <span><strong>Moov Money</strong><small>Paiement mobile au moment de la réception.</small></span>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="paymentMethod" value="Wave">
+                        <span><strong>Wave</strong><small>Paiement mobile au moment de la réception.</small></span>
+                    </label>
+                </fieldset>
+
                 <!-- Email -->
 
                 <label>
@@ -1345,7 +1368,7 @@
                     type="submit"
                 >
 
-                    Continuer sur WhatsApp →
+                    Valider ma commande →
 
                 </button>
 
