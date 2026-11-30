@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Suivez l’avancement de votre commande Les Vertus de Moringa.">
+    <title>Suivi de commande — Les Vertus de Moringa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{--green:#244b37;--sage:#879b7a;--paper:#f7f6f0;--surface:#fffefa;--ink:#292d29;--muted:#777e75;--line:#e5e7df;--danger:#a7473e}
+        *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",sans-serif}
+        a{color:inherit;text-decoration:none}.site-header{height:76px;padding:0 max(22px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;background:var(--surface);border-bottom:1px solid var(--line)}
+        .brand{font:600 20px "Playfair Display",serif;color:var(--green)}.brand span{margin-right:8px}.back-link{font-size:13px;font-weight:600;color:var(--green)}
+        main{width:min(760px,calc(100% - 32px));margin:58px auto}.intro{text-align:center;margin-bottom:30px}.eyebrow{font-size:10px;letter-spacing:.16em;font-weight:700;color:var(--sage)}h1{font:600 clamp(30px,5vw,42px) "Playfair Display",serif;margin:10px 0} .intro p{color:var(--muted);line-height:1.7}
+        .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px;box-shadow:0 8px 28px #1e30220a}
+        form{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{display:grid;gap:7px}.field.full{grid-column:1/-1}label{font-size:12px;font-weight:700}
+        input{width:100%;padding:13px;border:1px solid var(--line);border-radius:8px;background:#fffefa;font:inherit;min-width:0}
+        button{border:0;border-radius:8px;padding:13px 18px;background:var(--green);color:white;font:600 13px "DM Sans",sans-serif;cursor:pointer}
+        .result{margin-top:24px}.error{padding:13px;border-radius:8px;background:#f8e9e6;color:var(--danger);font-size:13px;line-height:1.6}
+        .order-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+        .order-head h2{font:600 21px "Playfair Display",serif;margin:0 0 6px}.muted{color:var(--muted);font-size:12px;line-height:1.6}
+        .badge{padding:7px 10px;border-radius:30px;background:#edf1e9;color:var(--green);font-size:11px;font-weight:700;white-space:nowrap}
+        .timeline{list-style:none;margin:24px 0 0;padding:0}.timeline li{position:relative;padding:0 0 25px 34px;border-left:2px solid var(--line);margin-left:8px}.timeline li:last-child{border-left-color:transparent;padding-bottom:0}
+        .timeline li:before{content:"";position:absolute;left:-8px;top:1px;width:14px;height:14px;border-radius:50%;background:#d9ded4;border:2px solid var(--surface)}
+        .timeline li.done{border-left-color:var(--sage)}.timeline li.done:before{background:var(--green)}.timeline li.current:before{background:var(--sage);box-shadow:0 0 0 4px #879b7a24}
+        .timeline strong{display:block;font-size:13px}.timeline small{display:block;margin-top:4px;color:var(--muted);font-size:11px;line-height:1.5}
+        .summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}.summary div{font-size:12px}.summary strong{display:block;margin-bottom:5px}.summary span{color:var(--muted)}
+        .items{margin-top:18px}.items h3{font-size:13px}.item{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}
+        @media(max-width:560px){.site-header{height:64px;padding:0 16px}.brand{font-size:17px}.back-link{font-size:11px}main{margin:35px auto}.card{padding:18px}form{grid-template-columns:1fr}.field.full{grid-column:auto}.order-head{flex-direction:column}.summary{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="index.html"><span>🌿</span>Les Vertus de Moringa</a>
+        <a class="back-link" href="index.html">← Retour à la boutique</a>
+    </header>
+    <main>
+        <div class="intro">
+            <span class="eyebrow">VOTRE COMMANDE</span>
+            <h1>Suivre ma commande</h1>
+            <p>Retrouvez l’avancement de votre commande avec sa référence et le numéro de téléphone utilisé lors de l’achat.</p>
+        </div>
+        <section class="card">
+            <form id="tracking-form">
+                <div class="field"><label for="reference">Référence de commande</label><input id="reference" name="reference" placeholder="Ex. MOR-2026-00001" required></div>
+                <div class="field"><label for="phone">Numéro de téléphone</label><input id="phone" name="phone" type="tel" placeholder="+225 ..." required></div>
+                <div class="field full"><button type="submit">Consulter ma commande</button></div>
+            </form>
+            <div id="tracking-result" class="result" aria-live="polite"></div>
+        </section>
+    </main>
+    <script>
+        const normalize = value => String(value || "").replace(/\\D/g, "");
+        const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+        const dateTime = value => {
+            const date = new Date(value);
+            return Number.isNaN(date.getTime()) ? "Date non disponible" : new Intl.DateTimeFormat("fr-FR",{dateStyle:"long",timeStyle:"short"}).format(date);
+        };
+        const steps = ["Reçue","Confirmée","En préparation","En livraison","Livrée"];
+        document.getElementById("tracking-form").addEventListener("submit", event => {
+            event.preventDefault();
+            const reference = document.getElementById("reference").value.trim().toUpperCase();
+            const phone = normalize(document.getElementById("phone").value);
+            const orders = JSON.parse(localStorage.getItem("moringa-demo-orders") || "[]");
+            const order = orders.find(item => String(item.id).toUpperCase() === reference && normalize(item.phone) === phone);
+            const result = document.getElementById("tracking-result");
+            if (!order) {
+                result.innerHTML = '<div class="error">Aucune commande ne correspond à ces informations. Vérifiez la référence et le numéro de téléphone saisis.</div>';
+                return;
+            }
+            const cancelled = order.status === "Annulée";
+            const currentIndex = steps.indexOf(order.status);
+            const timeline = (cancelled ? ["Reçue","Annulée"] : steps).map((step, index) => {
+                const done = cancelled ? index === 0 : currentIndex >= index;
+                const current = !cancelled && currentIndex === index;
+                const detail = step === "Reçue" ? "Votre commande a été enregistrée." :
+                    step === "Confirmée" ? "La boutique a confirmé votre commande." :
+                    step === "En préparation" ? "Vos produits sont en cours de préparation." :
+                    step === "En livraison" ? "Votre commande est en route." :
+                    step === "Livrée" ? "Votre commande a été remise." : "Cette commande a été annulée.";
+                return '<li class="' + (done ? "done " : "") + (current ? "current" : "") + '"><strong>' + step + '</strong><small>' + detail + '</small></li>';
+            }).join("");
+            const items = (order.items || []).map(item => '<div class="item"><span>' + escapeHtml(item.name) + ' × ' + Number(item.quantity || 1) + '</span><strong>' + new Intl.NumberFormat("fr-FR").format(Number(item.subtotal || 0)) + ' FCFA</strong></div>').join("");
+            result.innerHTML = '<div class="order-head"><div><h2>Commande ' + escapeHtml(order.id) + '</h2><div class="muted">Enregistrée le ' + dateTime(order.createdAt) + '</div></div><span class="badge">' + escapeHtml(order.status || "Reçue") + '</span></div>' +
+                '<ul class="timeline">' + timeline + '</ul>' +
+                '<div class="summary"><div><strong>Total</strong><span>' + new Intl.NumberFormat("fr-FR").format(Number(order.total || 0)) + ' FCFA</span></div><div><strong>Paiement</strong><span>' + escapeHtml(order.paymentMethod || "À la livraison") + '</span></div><div><strong>État du paiement</strong><span>' + escapeHtml(order.paymentStatus || "À encaisser") + '</span></div><div><strong>Livraison</strong><span>' + escapeHtml(order.city || "À confirmer") + '</span></div></div>' +
+                (items ? '<div class="items"><h3>Articles commandés</h3>' + items + '</div>' : "");
+        });
+    </script>
+</body>
+</html>
