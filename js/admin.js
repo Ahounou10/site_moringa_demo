@@ -269,22 +269,83 @@ const categoryForm = id => {
 };
 
 const renderOrders = () => {
-    const orders = read("orders").slice().sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-    const rows = orders.map(order => {
-        const statusOptions = orderStatuses.map(status => '<option value="' + status + '" ' + (status === order.status ? "selected" : "") + '>' + status + '</option>').join("");
-        return '<tr><td><strong>' + escapeHtml(order.id) + '</strong></td><td>' + escapeHtml(order.customer) +
-            '<small style="display:block;color:var(--muted);margin-top:4px">' + escapeHtml(order.phone || "Téléphone non renseigné") + '</small></td>' +
-            '<td>' + formatDate(order.createdAt) + '</td><td>' + money(order.total) + '</td><td>' +
-            escapeHtml(order.paymentMethod || "À préciser") + '</td><td><span class="status ' + statusClass(order.status) + '">' +
-            escapeHtml(order.status || "Reçue") + '</span></td><td><select class="filter-select" data-order-status="' + escapeHtml(order.id) + '">' + statusOptions + '</select></td></tr>';
-    }).join("");
-    $("#page-content").innerHTML = rows ? table(["Référence", "Client", "Date et heure", "Montant", "Paiement choisi", "État", "Mettre à jour"], rows) :
-        emptyState("▤", "Aucune commande", "Les commandes passées depuis la boutique apparaîtront ici.");
-    document.querySelectorAll("[data-order-status]").forEach(select => select.onchange = () => {
-        const updated = read("orders").map(order => order.id === select.dataset.orderStatus ? { ...order, status: select.value } : order);
-        write("orders", updated);
-        renderOrders();
-    });
+    const allOrders = read("orders").slice().sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    const renderList = (search = "", filter = "Toutes") => {
+        const normalizedSearch = search.trim().toLowerCase();
+        const filtered = allOrders.filter(order => {
+            const status = order.status || "Reçue";
+            const matchesFilter = filter === "Toutes"
+                || (filter === "En cours" && !["Livrée", "Annulée"].includes(status))
+                || (filter === "Terminées" && status === "Livrée")
+                || (filter === "Annulées" && status === "Annulée");
+            const matchesSearch = [order.id, order.customer, order.phone, order.city]
+                .some(value => String(value || "").toLowerCase().includes(normalizedSearch));
+            return matchesFilter && matchesSearch;
+        });
+        const rows = filtered.map(order => {
+            const statusOptions = orderStatuses.map(status => '<option value="' + status + '" ' + (status === order.status ? "selected" : "") + '>' + status + '</option>').join("");
+            return '<tr><td><strong>' + escapeHtml(order.id) + '</strong><small style="display:block;color:var(--muted);margin-top:4px">' + formatDate(order.createdAt) + '</small></td>' +
+                '<td>' + escapeHtml(order.customer) + '<small style="display:block;color:var(--muted);margin-top:4px">' + escapeHtml(order.phone || "Téléphone non renseigné") + '</small></td>' +
+                '<td>' + money(order.total) + '</td><td><span class="status ' + statusClass(order.status) + '">' + escapeHtml(order.status || "Reçue") + '</span></td>' +
+                '<td><select class="filter-select" data-order-status="' + escapeHtml(order.id) + '">' + statusOptions + '</select></td>' +
+                '<td><button class="action-btn" type="button" data-order-details="' + escapeHtml(order.id) + '">Consulter</button></td></tr>';
+        }).join("");
+        $("#orders-results").innerHTML = rows
+            ? table(["Référence / Date", "Client", "Montant", "État", "Mettre à jour", "Historique"], rows)
+            : emptyState("▤", "Aucune commande trouvée", "Modifiez les filtres ou la recherche pour afficher d’autres commandes.");
+        document.querySelectorAll("[data-order-status]").forEach(select => select.onchange = () => {
+            const updated = read("orders").map(order => {
+                if (order.id !== select.dataset.orderStatus) return order;
+                const history = Array.isArray(order.history) ? order.history : [];
+                if (order.status !== select.value) history.push({ type: "Commande", value: select.value, at: new Date().toISOString() });
+                return { ...order, status: select.value, history };
+            });
+            write("orders", updated);
+            renderOrders();
+        });
+        document.querySelectorAll("[data-order-details]").forEach(button => button.onclick = () => {
+            const order = read("orders").find(item => item.id === button.dataset.orderDetails);
+            if (!order) return;
+            const items = (order.items || []).map(item =>
+                '<tr><td>' + escapeHtml(item.name) + '</td><td>' + Number(item.quantity || 0) + '</td><td>' + money(item.price) + '</td><td>' + money(item.subtotal) + '</td></tr>'
+            ).join("");
+            const history = Array.isArray(order.history) && order.history.length
+                ? order.history.slice().reverse().map(entry => '<li><strong>' + escapeHtml(entry.value) + '</strong><small style="display:block;color:var(--muted)">' + formatDate(entry.at) + '</small></li>').join("")
+                : '<li><strong>Commande enregistrée</strong><small style="display:block;color:var(--muted)">' + formatDate(order.createdAt) + '</small></li>';
+            openModal('<h2>Commande ' + escapeHtml(order.id) + '</h2>' +
+                '<p><strong>Client :</strong> ' + escapeHtml(order.customer) + ' · ' + escapeHtml(order.phone || "Téléphone non renseigné") + '</p>' +
+                '<p><strong>Adresse :</strong> ' + escapeHtml([order.address, order.city, order.country].filter(Boolean).join(", ") || "Non renseignée") + '</p>' +
+                '<p><strong>Paiement :</strong> ' + escapeHtml(order.paymentMethod || "À préciser") + ' — ' + escapeHtml(order.paymentStatus || "À encaisser") + '</p>' +
+                '<p><strong>Commande :</strong> ' + escapeHtml(order.status || "Reçue") + ' · ' + formatDate(order.createdAt) + '</p>' +
+                '<div class="table-wrap"><table><thead><tr><th>Produit</th><th>Qté</th><th>Prix</th><th>Sous-total</th></tr></thead><tbody>' + (items || '<tr><td colspan="4">Détail indisponible</td></tr>') + '</tbody></table></div>' +
+                '<p style="text-align:right;font-weight:700;margin-top:14px">Total : ' + money(order.total) + '</p>' +
+                '<h3 style="margin-top:22px">Historique des changements</h3><ol style="padding-left:20px;line-height:1.8">' + history + '</ol>' +
+                '<div class="form-actions"><button type="button" class="btn btn-light" id="close-order-details">Fermer</button></div>');
+            $("#close-order-details").onclick = closeModal;
+        });
+    };
+    $("#page-content").innerHTML = '<div class="toolbar" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">' +
+        '<input class="search" id="orders-search" placeholder="Référence, client, téléphone..." style="flex:1;min-width:220px">' +
+        '<select class="filter-select" id="orders-filter"><option>Toutes</option><option>En cours</option><option>Terminées</option><option>Annulées</option></select>' +
+        '<button class="btn btn-light" type="button" id="export-orders">Exporter CSV</button></div>' +
+        '<p style="color:var(--muted);font-size:12px;margin:0 0 12px">' + allOrders.length + ' commande(s) conservée(s) dans l’historique. Les commandes livrées et annulées restent consultables.</p>' +
+        '<div id="orders-results"></div>';
+    const search = $("#orders-search"), filter = $("#orders-filter");
+    search.oninput = () => renderList(search.value, filter.value);
+    filter.onchange = () => renderList(search.value, filter.value);
+    $("#export-orders").onclick = () => {
+        const headers = ["Référence", "Date", "Client", "Téléphone", "Adresse", "Montant FCFA", "Statut commande", "Moyen paiement", "Statut paiement"];
+        const lines = allOrders.map(order => [order.id, order.createdAt, order.customer, order.phone, [order.address, order.city, order.country].filter(Boolean).join(" "), order.total, order.status, order.paymentMethod, order.paymentStatus]
+            .map(value => '"' + String(value ?? "").replace(/"/g, '""') + '"').join(";"));
+        const csv = "\uFEFF" + [headers.join(";"), ...lines].join("\r\n");
+        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "historique-commandes-moringa.csv";
+        link.click();
+        URL.revokeObjectURL(url);
+    };
+    renderList();
 };
 
 const renderCustomers = () => {
@@ -327,7 +388,9 @@ const renderPayments = () => {
                 alert("Un remboursement ne peut être enregistré qu’après réception du paiement.");
                 return order;
             }
-            return { ...order, paymentStatus: select.value };
+            const history = Array.isArray(order.history) ? order.history : [];
+            if (order.paymentStatus !== select.value) history.push({ type: "Paiement", value: select.value, at: new Date().toISOString() });
+            return { ...order, paymentStatus: select.value, history };
         });
         write("orders", updated);
         renderPayments();
