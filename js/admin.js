@@ -332,7 +332,7 @@ const renderDelivery = () => {
         '">Modifier</button><button class="action-btn delete" data-delete="' + zone.id + '">Supprimer</button></td></tr>'
     ).join("");
     $("#page-content").innerHTML = '<section class="panel"><div class="panel-head"><div><h2>Zones desservies</h2><p>Ajoutez les quartiers ou communes où la livraison est possible, avec leurs frais et délais indicatifs.</p></div></div>' +
-        (rows ? '<div class="table-wrap"><table><thead><tr><th>Zone</th><th>Frais de livraison</th><th>Délai indicatif</th><th>Actions</th></tr></thead><tbody>' + rows + '</tbody></table></div>' :
+        (rows ? '<div class="table-wrap"><table><thead><tr><th>Zone</th><th>Frais de livraison</th><th>Délai indicatif</th><th>Actions</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>' :
             emptyState("⇢", "Aucune zone configurée", "Ajoutez les zones desservies et leurs frais de livraison.") + '</section>');
     const form = id => {
         const list = read("zones");
