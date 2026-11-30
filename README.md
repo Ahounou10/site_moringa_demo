@@ -1,44 +1,31 @@
-# Les Vertus de Moringa — Démonstration
+# Les Vertus de Moringa
 
-Cette version est une démonstration front-end de la boutique **Les Vertus de Moringa** et de son futur espace d'administration.
-
-## Technologies
-- HTML
-- CSS
-- JavaScript
-- `localStorage` pour conserver les modifications de démonstration dans le navigateur
+Site vitrine et interface d’administration de la boutique.
 
 ## Lancer le site en local
-Ouvrir `index.html` dans un navigateur ou utiliser Live Server dans Visual Studio Code.
+Ouvrir `index.html` avec Live Server dans Visual Studio Code.
 
-## Boutique publique
-La page `index.html` présente la boutique, le catalogue, le panier et le parcours de commande WhatsApp simulé.
+## Boutique
+- Catalogue, filtres, détails des produits et panier.
+- Formulaire de commande avec coordonnées du client.
+- Choix du paiement à la livraison : espèces, Orange Money, MTN MoMo, Moov Money ou Wave.
+- Référence de commande générée lors de la validation.
+- Page de suivi accessible depuis la navigation : `suivi.html`.
 
-## Espace administrateur
-Ouvrir `admin/connexion.html` ou cliquer sur « Accès administrateur » dans le pied de page.
+## Administration
+Accès : `admin/connexion.html`
 
-Identifiants de démonstration :
-- E-mail : `admin@demo.ci`
+Identifiants d’accès actuels :
+- E-mail : `admin@lesvertusdemoringa.ci`
 - Mot de passe : `moringa2026`
 
-Pages disponibles :
-- Tableau de bord
-- Produits (ajout, modification, suppression, visibilité et stock)
-- Catégories (ajout, modification et suppression)
-- Commandes (suivi et changement de statut)
-- Clients
-- Paiements (présentation indicative)
-- Livraison (zones et frais)
-- Paramètres de la boutique
+Rubriques : tableau de bord, produits, catégories, commandes, clients, paiements, livraison et paramètres.
 
-## Données de démonstration
-Les données sont fictives et enregistrées dans le `localStorage` du navigateur. Elles ne sont pas envoyées à un serveur et ne sont pas partagées entre les appareils. La réinitialisation des données est disponible dans les paramètres.
+Le tableau de bord et la liste des commandes affichent la date et l’heure d’enregistrement. Les paiements restent à encaisser jusqu’à confirmation manuelle par le vendeur. Une commande annulée n’est pas automatiquement considérée comme remboursée.
 
-La connexion est volontairement simulée : les identifiants sont visibles dans le code et ne constituent pas une sécurité réelle. Ne pas utiliser cette interface pour gérer une vraie boutique ou des données de clients.
+## Limites techniques de cette version
+Cette version est réalisée en HTML, CSS et JavaScript. Les données sont conservées dans le `localStorage` du navigateur : elles ne sont pas synchronisées entre plusieurs appareils ou navigateurs. Le suivi d’une commande fonctionne donc dans le navigateur où la commande a été enregistrée.
 
-Les moyens de paiement affichés sont illustratifs. Aucun paiement réel, webhook ou suivi opérateur n'est intégré.
+La connexion administrateur est une simulation front-end et ne constitue pas une protection suffisante pour une mise en production. Aucun paiement numérique n’est exécuté automatiquement. Le vendeur confirme le règlement reçu à la livraison.
 
-## Publication
-Ce dépôt est destiné à être publié avec GitHub Pages.
-
-Le projet de production PHP/MySQL reste dans le dépôt [site_moringa](https://github.com/Ahounou10/site_moringa).
+La version PHP/MySQL destinée à la mise en production sera développée séparément dans le dépôt [site_moringa](https://github.com/Ahounou10/site_moringa), en reprenant les fonctionnalités validées ici.
