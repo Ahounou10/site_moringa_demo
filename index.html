@@ -112,6 +112,10 @@
                 Produits
             </a>
 
+            <a href="historique.html">
+                Mes commandes
+            </a>
+
             <a href="#faq">
                 FAQ
             </a>
@@ -832,10 +836,9 @@
 
                     <p>
 
-                        Ajoutez vos produits au panier,
-                        cliquez sur Commander, renseignez
-                        vos informations puis continuez
-                        sur WhatsApp.
+                        Ajoutez vos produits au panier, renseignez
+                        vos coordonnées et validez votre commande.
+                        Vous pourrez ensuite échanger avec nous sur WhatsApp.
 
                     </p>
 
@@ -856,10 +859,10 @@
 
                     <p>
 
-                        Le paiement est organisé directement
-                        avec le vendeur sur WhatsApp.
-                        Aucun paiement en ligne n'est intégré
-                        dans cette version.
+                        Vous choisissez votre moyen de paiement à la commande :
+                        espèces, Orange Money, MTN MoMo, Moov Money ou Wave.
+                        Le règlement s'effectue à la livraison.
+                        Le paiement en ligne sur le site n'est pas encore disponible.
 
                     </p>
 
@@ -1102,6 +1105,7 @@
 
         </p>
 
+
     </footer>
 
 
@@ -1211,10 +1215,7 @@
 
 
             <p>
-
-                Ces informations seront ajoutées
-                au message WhatsApp.
-
+                Renseignez vos coordonnées et choisissez votre moyen de paiement à la livraison.
             </p>
 
 
@@ -1276,6 +1277,7 @@
 
                 </label>
 
+                <p class="optional">Les frais et délais de livraison seront confirmés par la boutique avant la validation définitive de la commande.</p>
 
 
                 <!-- Pays -->
@@ -1313,6 +1315,31 @@
 
 
 
+                <!-- Moyen de paiement -->
+                <fieldset class="payment-choice">
+                    <legend>Mode de paiement à la livraison</legend>
+                    <label class="payment-option">
+                        <input type="radio" name="paymentMethod" value="Espèces à la livraison" checked>
+                        <span><strong>Espèces</strong><small>Vous réglez le livreur à la réception.</small></span>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="paymentMethod" value="Orange Money">
+                        <span><strong>Orange Money</strong><small>Paiement mobile au moment de la réception.</small></span>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="paymentMethod" value="MTN MoMo">
+                        <span><strong>MTN MoMo</strong><small>Paiement mobile au moment de la réception.</small></span>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="paymentMethod" value="Moov Money">
+                        <span><strong>Moov Money</strong><small>Paiement mobile au moment de la réception.</small></span>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="paymentMethod" value="Wave">
+                        <span><strong>Wave</strong><small>Paiement mobile au moment de la réception.</small></span>
+                    </label>
+                </fieldset>
+
                 <!-- Email -->
 
                 <label>
@@ -1341,7 +1368,7 @@
                     type="submit"
                 >
 
-                    Continuer sur WhatsApp →
+                    Valider ma commande →
 
                 </button>
 

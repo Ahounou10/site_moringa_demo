@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Connexion à l’administration des Vertus de Moringa.">
+    <title>Connexion — Les Vertus de Moringa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/admin.css">
+
+    <style>
+        .password-field { position: relative; }
+        .password-field input { padding-right: 48px !important; }
+        .password-toggle { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); display: grid; place-items: center; width: 32px; height: 32px; padding: 6px; border: 0; border-radius: 6px; background: transparent; color: #777e75; cursor: pointer; }
+        .password-toggle:hover { background: #edf1e9; color: #244b37; }
+        .password-toggle:focus-visible { outline: 2px solid #879b7a; outline-offset: 2px; }
+        .password-toggle svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+        .password-eye-off { display: none; }
+        .password-toggle[aria-pressed="true"] .password-eye { display: none; }
+        .password-toggle[aria-pressed="true"] .password-eye-off { display: block; }
+    </style>
+
+</head>
+<body data-page="login">
+    <main class="login-page">
+        <section class="login-visual">
+            <a class="login-brand" href="../index.html">🌿 Les Vertus de Moringa</a>
+            <div class="login-copy">
+                <span>ESPACE ADMINISTRATEUR</span>
+                <h1>La gestion de votre boutique, en toute simplicité.</h1>
+                <p>Gérez vos produits, consultez les commandes et suivez les livraisons depuis un seul espace.</p>
+            </div>
+            <div class="login-foot">© 2026 Les Vertus de Moringa</div>
+        </section>
+        <section class="login-side">
+            <form class="login-card" id="login-form">
+                <span class="eyebrow">ESPACE PRIVÉ</span>
+                <h2>Connexion</h2>
+                <p>Connectez-vous pour accéder à l’administration de votre boutique.</p>
+                <p class="login-error" id="login-error">Adresse e-mail ou mot de passe incorrect.</p>
+                <div class="field">
+                    <label for="email">Adresse e-mail</label>
+                    <input id="email" name="email" type="email" autocomplete="username" placeholder="Votre adresse e-mail" required>
+                </div>
+                <div class="field">
+                    <label for="password">Mot de passe</label>
+                    <div class="password-field">
+                        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required>
+                        <button class="password-toggle" id="password-toggle" type="button" aria-label="Afficher le mot de passe" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" class="password-eye"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            <svg viewBox="0 0 24 24" aria-hidden="true" class="password-eye-off"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.2 3.3-.6"></path></svg>
+                        </button>
+                    </div>
+                </div>
+                <button class="btn btn-primary" type="submit">Se connecter →</button>
+                <p style="margin-top:22px;text-align:center"><a class="text-link" href="../index.html">← Retour à la boutique</a></p>
+            </form>
+        </section>
+    </main>
+    <script>
+        const passwordInput = document.getElementById("password");
+        const passwordToggle = document.getElementById("password-toggle");
+
+        passwordToggle.addEventListener("click", function () {
+            const isVisible = passwordInput.type === "text";
+            passwordInput.type = isVisible ? "password" : "text";
+            passwordToggle.setAttribute("aria-pressed", String(!isVisible));
+            passwordToggle.setAttribute("aria-label", isVisible ? "Afficher le mot de passe" : "Masquer le mot de passe");
+        });
+
+        document.getElementById("login-form").addEventListener("submit", function (event) {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            if (data.get("email").trim().toLowerCase() === "admin@lesvertusdemoringa.ci" && data.get("password") === "moringa2026") {
+                localStorage.setItem("moringa-demo-auth", "true");
+                location.href = "index.html";
+            } else {
+                document.getElementById("login-error").classList.add("show");
+            }
+        });
+    </script>
+</body>
+</html>
