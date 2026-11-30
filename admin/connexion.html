@@ -44,7 +44,7 @@
         document.getElementById("login-form").addEventListener("submit", function (event) {
             event.preventDefault();
             const data = new FormData(event.currentTarget);
-            if (data.get("email").trim().toLowerCase() === "admin@demo.ci" && data.get("password") === "moringa2026") {
+            if (data.get("email").trim().toLowerCase() === "admin@lesvertusdemoringa.ci" && data.get("password") === "moringa2026") {
                 localStorage.setItem("moringa-demo-auth", "true");
                 location.href = "index.html";
             } else {
