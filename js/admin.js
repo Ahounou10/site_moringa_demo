@@ -39,6 +39,10 @@ const seed = () => {
     if (!localStorage.getItem("moringa-demo-orders")) write("orders", []);
     if (!localStorage.getItem("moringa-demo-clients")) write("clients", []);
     if (!localStorage.getItem("moringa-demo-zones")) write("zones", []);
+    const savedOrders = read("orders");
+    if (savedOrders.some(order => !order.createdAt)) {
+        write("orders", savedOrders.filter(order => order.createdAt));
+    }
 };
 
 const navigation = [
