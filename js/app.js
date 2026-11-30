@@ -971,143 +971,107 @@ $("#closeModal").onclick = () => {
 
 
 /* =====================================================
-   FORMULAIRE WHATSAPP
+   ENREGISTREMENT DE LA COMMANDE ET CONTACT WHATSAPP
 ===================================================== */
 
-$("#checkoutForm").onsubmit =
-    (event) => {
+$("#checkoutForm").onsubmit = (event) => {
+    event.preventDefault();
 
-        event.preventDefault();
+    if (cart.length === 0) {
+        alert("Votre panier est vide.");
+        return;
+    }
 
+    const name = $("#customerName").value.trim();
+    const phone = $("#customerPhone").value.trim();
+    const city = $("#customerCity").value.trim();
+    const country = $("#customerCountry").value.trim();
+    const address = $("#customerAddress").value.trim();
+    const email = $("#customerEmail").value.trim();
+    const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || "Espèces à la livraison";
 
-        if (cart.length === 0) {
+    const now = new Date();
+    const year = now.getFullYear();
+    const counter = Number(localStorage.getItem("moringa-order-counter") || "0") + 1;
+    localStorage.setItem("moringa-order-counter", String(counter));
+    const reference = "MOR-" + year + "-" + String(counter).padStart(5, "0");
+    const total = cartTotal();
+    const items = cart.map(item => ({
+        id: item.id,
+        name: item.name,
+        quantity: item.qty,
+        price: item.price,
+        subtotal: item.price * item.qty
+    }));
 
-            alert(
-                "Votre panier est vide."
-            );
-
-            return;
-
-        }
-
-
-        const name =
-            $("#customerName")
-                .value
-                .trim();
-
-
-        const phone =
-            $("#customerPhone")
-                .value
-                .trim();
-
-
-        const city =
-            $("#customerCity")
-                .value
-                .trim();
-
-
-        const country =
-            $("#customerCountry")
-                .value
-                .trim();
-
-
-        const address =
-            $("#customerAddress")
-                .value
-                .trim();
-
-
-        const email =
-            $("#customerEmail")
-                .value
-                .trim();
-
-
-        /*
-            Produits
-        */
-
-        const productLines =
-            cart.map(item => {
-
-                const subtotal =
-                    item.price * item.qty;
-
-
-                return (
-                    `• ${item.name} × ${item.qty}` +
-                    ` — ${money(subtotal)}`
-                );
-
-            }).join("\n");
-
-
-        /*
-            Email optionnel
-        */
-
-        const emailLine =
-            email
-            ? `📧 Email : ${email}`
-            : `📧 Email : Non renseigné`;
-
-
-        /*
-            Message WhatsApp
-        */
-
-        const message =
-
-`Bonjour Les Vertus de Moringa 👋
-
-Je souhaite passer une commande :
-
-🛍️ PRODUITS
-
-${productLines}
-
-💰 TOTAL
-${money(cartTotal())}
-
-👤 INFORMATIONS CLIENT
-
-Nom : ${name}
-📞 Téléphone : ${phone}
-📍 Ville : ${city}
-🌍 Pays : ${country}
-🏠 Adresse : ${address}
-${emailLine}
-
-Merci !`;
-
-
-        /*
-            Création du lien WhatsApp
-        */
-
-        const whatsappURL =
-            `https://wa.me/${WHATSAPP_NUMBER}` +
-            `?text=${encodeURIComponent(
-                message
-            )}`;
-
-
-        /*
-            Ouvrir WhatsApp
-        */
-
-        window.open(
-            whatsappURL,
-            "_blank"
-        );
-
+    const order = {
+        id: reference,
+        customer: name,
+        phone,
+        city,
+        country,
+        address,
+        email,
+        items,
+        total,
+        createdAt: now.toISOString(),
+        status: "Reçue",
+        paymentMethod,
+        paymentStatus: "À encaisser",
+        channel: "Boutique en ligne"
     };
 
+    const orders = JSON.parse(localStorage.getItem("moringa-demo-orders") || "[]");
+    orders.unshift(order);
+    localStorage.setItem("moringa-demo-orders", JSON.stringify(orders));
 
+    const clients = JSON.parse(localStorage.getItem("moringa-demo-clients") || "[]");
+    const normalizedPhone = value => String(value || "").replace(/\D/g, "");
+    const existingClient = clients.find(client => normalizedPhone(client.phone) === normalizedPhone(phone));
+    if (existingClient) {
+        existingClient.name = name;
+        existingClient.orders = Number(existingClient.orders || 0) + 1;
+        existingClient.total = Number(existingClient.total || 0) + total;
+    } else {
+        clients.push({ name, phone, orders: 1, total });
+    }
+    localStorage.setItem("moringa-demo-clients", JSON.stringify(clients));
+
+    const productLines = items.map(item =>
+        "• " + item.name + " × " + item.quantity + " — " + money(item.subtotal)
+    ).join("\n");
+
+    const message = `Bonjour Les Vertus de Moringa,
+
+Je souhaite confirmer la commande ${reference}.
+
+PRODUITS
+${productLines}
+
+TOTAL : ${money(total)}
+MODE DE PAIEMENT : ${paymentMethod}
+
+CLIENT
+Nom : ${name}
+Téléphone : ${phone}
+Ville : ${city}
+Pays : ${country}
+Adresse : ${address}
+Email : ${email || "Non renseigné"}
+
+Merci.`;
+
+    const whatsappURL = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
+    window.open(whatsappURL, "_blank", "noopener");
+
+    alert("Votre commande " + reference + " a été enregistrée. Conservez cette référence pour suivre votre commande.");
+    cart.length = 0;
+    localStorage.setItem("moringa-cart", JSON.stringify(cart));
+    renderCart();
+    $("#checkoutModal").classList.remove("show");
+    updateScrollLock();
+};
+ 
 /* =====================================================
    FILTRES
 ===================================================== */
