@@ -3240,3 +3240,17 @@ main,
         padding-inline: 4px;
     }
 }
+
+
+/* Accès discret à l'administration dans le pied de page de la démo. */
+.admin-demo-link {
+    color: var(--muted);
+    font-size: 0.76rem;
+    text-decoration: underline;
+    text-decoration-color: rgba(36, 75, 55, 0.25);
+    text-underline-offset: 4px;
+    transition: color 180ms ease;
+}
+.admin-demo-link:hover {
+    color: var(--primary);
+}
