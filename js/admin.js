@@ -39,6 +39,13 @@ const seed = () => {
     if (!localStorage.getItem("moringa-demo-orders")) write("orders", []);
     if (!localStorage.getItem("moringa-demo-clients")) write("clients", []);
     if (!localStorage.getItem("moringa-demo-zones")) write("zones", []);
+    const savedCategories = read("categories");
+    if (savedCategories.some(category => category.description === "Catégorie de démonstration")) {
+        write("categories", savedCategories.map(category => ({
+            ...category,
+            description: category.description === "Catégorie de démonstration" ? "" : category.description
+        })));
+    }
     const savedOrders = read("orders");
     if (savedOrders.some(order => !order.createdAt)) {
         write("orders", savedOrders.filter(order => order.createdAt));
