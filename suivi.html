@@ -52,7 +52,7 @@
         </section>
     </main>
     <script>
-        const normalize = value => String(value || "").replace(/\\D/g, "");
+        const normalize = value => String(value || "").replace(/\D/g, "");
         const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
         const dateTime = value => {
             const date = new Date(value);
