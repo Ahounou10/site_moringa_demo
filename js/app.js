@@ -1018,6 +1018,7 @@ $("#checkoutForm").onsubmit = (event) => {
         status: "Reçue",
         paymentMethod,
         paymentStatus: "À encaisser",
+        history: [{ type: "Commande", value: "Commande enregistrée", at: now.toISOString() }],
         channel: "Boutique en ligne"
     };
 
